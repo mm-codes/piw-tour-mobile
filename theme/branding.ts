@@ -38,6 +38,6 @@ export const swahilipotFmBranding = {
     },
   },
   assets: {
-    logoPrimary: '@/assets/logos/swahilipot-fm/fm-logo-placeholder.png',
+    logoPrimary: '@/assets/logos/swahilipot-fm/fm-logo-primary.png',
   },
 } as const;

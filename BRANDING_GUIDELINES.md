@@ -83,13 +83,8 @@ When official brand files are unavailable:
 - Add a README in the relevant asset folder documenting which files are placeholders.
 - Replace placeholders in place when official exports are approved.
 
-Current placeholders:
-
-- `assets/logos/swahilipot-fm/fm-logo-placeholder.png`
-- `assets/icons/app-icon.png`
-- `assets/icons/adaptive-foreground.png`
-- `assets/icons/favicon.png`
-- `assets/branding/sphf/splash.png`
+All launcher, adaptive, favicon, splash, and logo assets are sourced from the official
+SPHF and Swahilipot FM sites (swahilipothub.co.ke, swahilipotfm.co.ke). No placeholders remain.
 
 ## Expo configuration alignment
 

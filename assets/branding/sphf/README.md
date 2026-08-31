@@ -2,10 +2,10 @@
 
 This folder stores SPHF brand-specific app-level assets.
 
-## Current placeholders
+## Current files
 
-- `splash.png`: Temporary splash artwork copied from the legacy root `assets/splash.png`.
+- `splash.png`: Official SPHF wordmark centered on a transparent canvas, sourced from swahilipothub.co.ke.
 
 ## Replacement guidance
 
-Replace `splash.png` with the official SPHF splash asset at 1242x2436 (or higher, same ratio) and keep transparency only if intended.
+Replace `splash.png` with an updated official SPHF splash asset at 1284x2778 (or higher, same ratio) and keep transparency only if intended.

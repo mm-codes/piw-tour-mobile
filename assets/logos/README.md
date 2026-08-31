@@ -2,11 +2,11 @@
 
 This folder contains product and organization logo files grouped by brand.
 
-## Current placeholders
+## Current files
 
-- `sphf/sphf-logo-primary.png`: Copied from legacy `assets/images/sph-logo.png`.
-- `swahilipot-fm/fm-logo-placeholder.png`: Temporary placeholder copied from the SPHF logo.
+- `sphf/sphf-logo-primary.png`: Official Swahilipot Hub Foundation wordmark, sourced from swahilipothub.co.ke.
+- `swahilipot-fm/fm-logo-primary.png`: Official Swahilipot FM logo, sourced from swahilipotfm.co.ke.
 
 ## Replacement guidance
 
-Replace placeholders with official source files while preserving file names unless all references are updated.
+Replace with updated official source files while preserving file names unless all references are updated.
