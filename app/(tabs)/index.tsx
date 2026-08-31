@@ -95,11 +95,11 @@ export default function HomeScreen() {
           <View style={styles.infoCard}>
             <View style={styles.infoRow}>
               <ThemedText style={styles.infoLabel}>Website</ThemedText>
-              <ThemedText style={styles.infoValue}>https://swahilipot.org</ThemedText>
+              <ThemedText style={styles.infoValue}>https://www.swahilipothub.co.ke</ThemedText>
             </View>
             <View style={styles.infoRow}>
               <ThemedText style={styles.infoLabel}>Contact email</ThemedText>
-              <ThemedText style={styles.infoValue}>info@swahilipot.org</ThemedText>
+              <ThemedText style={styles.infoValue}>info@swahilipothub.co.ke</ThemedText>
             </View>
             <View style={styles.infoRow}>
               <ThemedText style={styles.infoLabel}>Location</ThemedText>

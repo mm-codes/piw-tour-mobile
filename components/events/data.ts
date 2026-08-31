@@ -32,11 +32,11 @@ const MOCK_EVENTS: EventItem[] = [
     ],
     organizer: {
       name: 'Swahilipot Hub Foundation',
-      email: 'programs@swahilipot.org',
-      phone: '+254 700 000 000',
+      email: 'programs@swahilipothub.co.ke',
+      phone: '+254 114 635 505',
     },
-    registrationUrl: 'https://swahilipot.org/events/code-for-change-2026',
-    shareUrl: 'https://swahilipot.org/events/code-for-change-2026',
+    registrationUrl: 'https://www.swahilipothub.co.ke/events/code-for-change-2026',
+    shareUrl: 'https://www.swahilipothub.co.ke/events/code-for-change-2026',
   },
   {
     id: 'coastal-arts-showcase-2026',
@@ -55,7 +55,7 @@ const MOCK_EVENTS: EventItem[] = [
     organizer: {
       name: 'Swahilipot Arts Collective',
     },
-    registrationUrl: 'https://swahilipot.org/events/coastal-arts-showcase-2026',
+    registrationUrl: 'https://www.swahilipothub.co.ke/events/coastal-arts-showcase-2026',
   },
   {
     id: 'digital-skills-bootcamp-sept-2026',
@@ -74,7 +74,7 @@ const MOCK_EVENTS: EventItem[] = [
     ],
     organizer: {
       name: 'Swahilipot Hub Foundation',
-      email: 'programs@swahilipot.org',
+      email: 'programs@swahilipothub.co.ke',
     },
   },
   {
@@ -120,8 +120,8 @@ const MOCK_EVENTS: EventItem[] = [
     ],
     organizer: {
       name: 'Swahilipot Hub Foundation',
-      email: 'programs@swahilipot.org',
-      phone: '+254 700 000 000',
+      email: 'programs@swahilipothub.co.ke',
+      phone: '+254 114 635 505',
     },
   },
 ];

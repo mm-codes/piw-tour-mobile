@@ -33,9 +33,9 @@ const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
 ];
 
 const SUPPORT_CONTACT = {
-  website: 'https://swahilipot.org',
-  email: 'mailto:info@swahilipot.org',
-  phone: 'tel:+254700000000',
+  website: 'https://www.swahilipothub.co.ke',
+  email: 'mailto:info@swahilipothub.co.ke',
+  phone: 'tel:+254114635505',
 };
 
 export default function SettingsScreen() {
@@ -315,7 +315,7 @@ export default function SettingsScreen() {
             }}>
             <ThemedText style={styles.rowTitle}>Email support</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              info@swahilipot.org
+              info@swahilipothub.co.ke
             </ThemedText>
           </Pressable>
 
@@ -328,7 +328,7 @@ export default function SettingsScreen() {
             }}>
             <ThemedText style={styles.rowTitle}>Customer care</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              +254 700 000 000
+              +254 114 635 505
             </ThemedText>
           </Pressable>
 
@@ -341,7 +341,7 @@ export default function SettingsScreen() {
             }}>
             <ThemedText style={styles.rowTitle}>Website</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              swahilipot.org
+              swahilipothub.co.ke
             </ThemedText>
           </Pressable>
         </View>

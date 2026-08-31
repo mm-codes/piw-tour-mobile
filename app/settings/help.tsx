@@ -4,9 +4,9 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text as ThemedText, View as ThemedView, useThemeColor } from '@/components/Themed';
 
 const CONTACT = {
-  website: 'https://swahilipot.org',
-  email: 'mailto:info@swahilipot.org',
-  phone: 'tel:+254700000000',
+  website: 'https://www.swahilipothub.co.ke',
+  email: 'mailto:info@swahilipothub.co.ke',
+  phone: 'tel:+254114635505',
 };
 
 export default function HelpScreen() {
@@ -66,7 +66,7 @@ export default function HelpScreen() {
             }}>
             <ThemedText style={styles.rowLabel}>Email</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              info@swahilipot.org
+              info@swahilipothub.co.ke
             </ThemedText>
           </Pressable>
 
@@ -79,7 +79,7 @@ export default function HelpScreen() {
             }}>
             <ThemedText style={styles.rowLabel}>Phone</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              +254 700 000 000
+              +254 114 635 505
             </ThemedText>
           </Pressable>
 
@@ -92,7 +92,7 @@ export default function HelpScreen() {
             }}>
             <ThemedText style={styles.rowLabel}>Website</ThemedText>
             <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-              swahilipot.org
+              swahilipothub.co.ke
             </ThemedText>
           </Pressable>
         </View>

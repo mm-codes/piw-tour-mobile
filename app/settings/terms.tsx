@@ -51,7 +51,7 @@ export default function TermsScreen() {
           ]}>
           <ThemedText style={styles.cardTitle}>Contact</ThemedText>
           <ThemedText style={[styles.cardBody, { color: mutedTextColor }]}>
-            For terms inquiries, contact info@swahilipot.org.
+            For terms inquiries, contact info@swahilipothub.co.ke.
           </ThemedText>
         </View>
       </ScrollView>

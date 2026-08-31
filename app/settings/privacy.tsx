@@ -54,7 +54,7 @@ export default function PrivacyScreen() {
           ]}>
           <ThemedText style={styles.cardTitle}>Contact</ThemedText>
           <ThemedText style={[styles.cardBody, { color: mutedTextColor }]}>
-            For privacy questions, contact info@swahilipot.org.
+            For privacy questions, contact info@swahilipothub.co.ke.
           </ThemedText>
         </View>
       </ScrollView>
