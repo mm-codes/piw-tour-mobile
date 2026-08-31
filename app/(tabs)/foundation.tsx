@@ -42,8 +42,8 @@ const PROGRAMS: { name: string; description: string; url: string }[] = [
     url: 'https://www.swahilipothub.co.ke/programs/heritage',
   },
   {
-    name: 'V2T (Vijana To Thrive)',
-    description: 'Vijana To Thrive program.',
+    name: 'Vijana2Thrive',
+    description: 'Vijana2Thrive program.',
     url: 'https://www.swahilipothub.co.ke/programs/v2t',
   },
   {
@@ -59,10 +59,9 @@ const PROGRAMS: { name: string; description: string; url: string }[] = [
 ];
 
 const IMPACT_STATS: { value: string; label: string }[] = [
-  { value: '5,000+', label: 'Youth reached since founding' },
-  { value: '10+', label: 'Community hubs established' },
-  { value: '87%', label: 'Find employment within 6 months' },
-  { value: '90%', label: 'Startups survive beyond 2 years' },
+  { value: '51,088', label: 'Youth Connected' },
+  { value: '33,049', label: 'Lives Improved' },
+  { value: '7,263', label: 'Transformed' },
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
