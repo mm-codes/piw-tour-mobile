@@ -7,19 +7,16 @@ import { FM_STREAM, useAudioPlayer } from '@/components/AudioPlayer';
 import { Text as ThemedText, View as ThemedView } from '@/components/Themed';
 import { appColors, fmTypography, radius, spacing, swahilipotFmColors, typography } from '@/theme';
 
-// Define a type for the schedule item
-type ScheduleItem = {
-  time: string;
-  monday: string;
-  tuesday: string;
-  wednesday: string;
-  thursday: string;
-  friday: string;
-  saturday: string;
-  sunday: string;
+type ShowSlot = {
+  title: string;
+  host: string;
+  startTime: string;
+  endTime: string;
 };
 
 type DayKey = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
+
+type WeekSchedule = Record<DayKey, ShowSlot[]>;
 
 const DAY_TABS: { key: DayKey; label: string }[] = [
   { key: 'sunday', label: 'Sun' },
@@ -31,11 +28,111 @@ const DAY_TABS: { key: DayKey; label: string }[] = [
   { key: 'saturday', label: 'Sat' },
 ];
 
-// Parses "HH:MM - HH:MM" into start/end hour numbers for comparison against the clock
-function parseSlotHours(time: string): { start: number; end: number } {
-  const [startStr, endStr] = time.split(' - ');
-  const start = parseInt(startStr.split(':')[0], 10);
-  const endRaw = parseInt(endStr.split(':')[0], 10);
+const EMPTY_WEEK_SCHEDULE: WeekSchedule = {
+  sunday: [],
+  monday: [],
+  tuesday: [],
+  wednesday: [],
+  thursday: [],
+  friday: [],
+  saturday: [],
+};
+
+const WEEKDAY_SHOWS: ShowSlot[] = [
+  {
+    title: 'The Breakfast Club',
+    host: 'Salim Barissa, Shamsa Abdi',
+    startTime: '06:00',
+    endTime: '10:00',
+  },
+  {
+    title: 'Kick Off',
+    host: 'Japheth Makanaki, Brian Tumaini, Austin Moraiz',
+    startTime: '10:00',
+    endTime: '11:00',
+  },
+  {
+    title: 'Swahilipot Cafe',
+    host: 'Dorcas Uwiyera, DJ Kams',
+    startTime: '11:00',
+    endTime: '14:00',
+  },
+  {
+    title: 'Vibe with Kams in Swahilipot Mixes',
+    host: 'DJ Kams',
+    startTime: '14:00',
+    endTime: '15:00',
+  },
+  {
+    title: 'Swahilipot Drive Show',
+    host: 'Munga Sauti Teule, CJ Bawazir',
+    startTime: '15:00',
+    endTime: '19:00',
+  },
+  {
+    title: 'Beyond The Ballot',
+    host: 'Tonny Omuga, Mohammed Harith',
+    startTime: '19:00',
+    endTime: '21:00',
+  },
+  {
+    title: 'The Night Shift',
+    host: 'Bahati Ngazi, Mama Zakiya',
+    startTime: '21:00',
+    endTime: '00:00',
+  },
+];
+
+// Real Swahilipot FM weekly programming (swahilipotfm.co.ke), keyed by day since slot
+// count/duration differs across weekdays, Saturday, and Sunday.
+const WEEK_SCHEDULE: WeekSchedule = {
+  monday: WEEKDAY_SHOWS,
+  tuesday: WEEKDAY_SHOWS,
+  wednesday: WEEKDAY_SHOWS,
+  thursday: WEEKDAY_SHOWS,
+  friday: WEEKDAY_SHOWS,
+  saturday: [
+    {
+      title: 'Mikuki ya Maneno',
+      host: 'Cardiac Poet, Ali Da Artist',
+      startTime: '08:00',
+      endTime: '10:00',
+    },
+    {
+      title: 'Teenz Connect',
+      host: 'Fridah Mnyazi, Nashpae Koikai',
+      startTime: '10:00',
+      endTime: '12:00',
+    },
+    {
+      title: 'Swahilipot Aroma',
+      host: 'Munga Sauti Teule, Shufaa Yakut',
+      startTime: '12:00',
+      endTime: '14:00',
+    },
+    {
+      title: 'Kick Off',
+      host: 'Japheth Makanaki, Brian Tumaini, Austin Moraiz',
+      startTime: '15:00',
+      endTime: '19:00',
+    },
+    { title: 'Saturday Night Wave', host: 'DJ Spinking', startTime: '19:00', endTime: '21:00' },
+  ],
+  sunday: [
+    {
+      title: 'Jamvi La Vijembe',
+      host: 'Bahati Ngazi, Dida Doshi',
+      startTime: '10:00',
+      endTime: '13:00',
+    },
+    { title: 'Vibes and Music', host: 'DJs, Automated', startTime: '13:00', endTime: '14:00' },
+  ],
+};
+
+// Parses "HH:MM" start/end into hour numbers for comparison against the clock
+function parseSlotHours(startTime: string, endTime: string): { start: number; end: number } {
+  const start = parseInt(startTime.split(':')[0], 10);
+  const endRaw = parseInt(endTime.split(':')[0], 10);
   const end = endRaw === 0 ? 24 : endRaw;
   return { start, end };
 }
@@ -46,7 +143,7 @@ export default function FmScreen() {
   const isCurrentStream = currentTrack?.id === FM_STREAM.id;
   const playingLive = isCurrentStream && isPlaying;
 
-  const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
+  const [schedule, setSchedule] = useState<WeekSchedule>(EMPTY_WEEK_SCHEDULE);
   const [scheduleLoading, setScheduleLoading] = useState(true);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
 
@@ -61,71 +158,7 @@ export default function FmScreen() {
     setScheduleError(null);
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const mockSchedule: ScheduleItem[] = [
-        {
-          time: '00:00 - 06:00',
-          monday: 'Night Shift',
-          tuesday: 'Night Shift',
-          wednesday: 'Night Shift',
-          thursday: 'Night Shift',
-          friday: 'Night Shift',
-          saturday: 'Night Shift',
-          sunday: 'Night Shift',
-        },
-        {
-          time: '06:00 - 10:00',
-          monday: 'Morning Tide',
-          tuesday: 'Morning Tide',
-          wednesday: 'Morning Tide',
-          thursday: 'Morning Tide',
-          friday: 'Morning Tide',
-          saturday: 'Weekend Warmup',
-          sunday: 'Sunday Gospel',
-        },
-        {
-          time: '10:00 - 14:00',
-          monday: 'Midday Groove',
-          tuesday: 'Midday Groove',
-          wednesday: 'Midday Groove',
-          thursday: 'Midday Groove',
-          friday: 'Midday Groove',
-          saturday: 'Saturday Mix',
-          sunday: 'Inspirational Hour',
-        },
-        {
-          time: '14:00 - 18:00',
-          monday: 'Afternoon Drive',
-          tuesday: 'Afternoon Drive',
-          wednesday: 'Afternoon Drive',
-          thursday: 'Afternoon Drive',
-          friday: 'Afternoon Drive',
-          saturday: 'Sports Zone',
-          sunday: 'Culture Special',
-        },
-        {
-          time: '18:00 - 22:00',
-          monday: 'Evening Chill',
-          tuesday: 'Evening Chill',
-          wednesday: 'Evening Chill',
-          thursday: 'Evening Chill',
-          friday: 'Evening Chill',
-          saturday: 'Nightlife Beats',
-          sunday: 'Relaxation Sounds',
-        },
-        {
-          time: '22:00 - 00:00',
-          monday: 'Late Night Talk',
-          tuesday: 'Late Night Talk',
-          wednesday: 'Late Night Talk',
-          thursday: 'Late Night Talk',
-          friday: 'Late Night Talk',
-          saturday: 'Midnight Stories',
-          sunday: 'Calm Reflections',
-        },
-      ];
-
-      setSchedule(mockSchedule);
+      setSchedule(WEEK_SCHEDULE);
     } catch (err) {
       console.error('Failed to fetch schedule:', err);
       setScheduleError('Failed to load schedule. Please try again later.');
@@ -155,23 +188,23 @@ export default function FmScreen() {
     void stop();
   };
 
+  const todaysShows = schedule[today];
+  const selectedDayShows = schedule[selectedDay];
   const nowHour = new Date().getHours();
   const currentSlotIndex = useMemo(() => {
-    if (schedule.length === 0) return -1;
-    return schedule.findIndex((item) => {
-      const { start, end } = parseSlotHours(item.time);
+    return todaysShows.findIndex((item) => {
+      const { start, end } = parseSlotHours(item.startTime, item.endTime);
       return nowHour >= start && nowHour < end;
     });
-  }, [schedule, nowHour]);
+  }, [todaysShows, nowHour]);
 
-  const currentShow =
-    currentSlotIndex >= 0 ? schedule[currentSlotIndex][today as keyof ScheduleItem] : null;
-  const isLastSlotOfDay = currentSlotIndex === schedule.length - 1;
+  const currentShow = currentSlotIndex >= 0 ? todaysShows[currentSlotIndex] : null;
+  const isLastSlotOfDay = currentSlotIndex === todaysShows.length - 1;
   const nextShow =
-    currentSlotIndex >= 0 && schedule.length > 0
-      ? schedule[(currentSlotIndex + 1) % schedule.length][
-          (isLastSlotOfDay ? tomorrow : today) as keyof ScheduleItem
-        ]
+    currentSlotIndex >= 0
+      ? isLastSlotOfDay
+        ? (schedule[tomorrow][0] ?? null)
+        : todaysShows[currentSlotIndex + 1]
       : null;
 
   return (
@@ -258,13 +291,15 @@ export default function FmScreen() {
       {!scheduleLoading && !scheduleError && currentShow && (
         <View style={styles.previewRow}>
           <View style={styles.previewCard}>
-            <ThemedText style={styles.previewLabel}>On air now</ThemedText>
-            <ThemedText style={styles.previewShow}>{currentShow}</ThemedText>
+            <ThemedText style={[styles.previewLabel, styles.previewLabelLive]}>
+              On air now
+            </ThemedText>
+            <ThemedText style={styles.previewShow}>{currentShow.title}</ThemedText>
           </View>
           {nextShow ? (
             <View style={styles.previewCard}>
               <ThemedText style={styles.previewLabel}>Up next</ThemedText>
-              <ThemedText style={styles.previewShow}>{nextShow}</ThemedText>
+              <ThemedText style={styles.previewShow}>{nextShow.title}</ThemedText>
             </View>
           ) : null}
         </View>
@@ -320,7 +355,7 @@ export default function FmScreen() {
             </Pressable>
           </View>
         ) : /* STATE 3: Empty */
-        schedule.length === 0 ? (
+        selectedDayShows.length === 0 ? (
           <View style={styles.stateContainer}>
             <Ionicons name="calendar-clear-outline" size={40} color={appColors.light.textMuted} />
             <ThemedText style={styles.stateText}>No shows scheduled right now.</ThemedText>
@@ -328,16 +363,15 @@ export default function FmScreen() {
         ) : (
           /* Normal state: full timeline */
           <View style={styles.timelineContainer}>
-            {schedule.map((item, index) => (
-              <View key={index} style={styles.timelineRow}>
+            {selectedDayShows.map((item, index) => (
+              <View key={`${item.title}-${item.startTime}`} style={styles.timelineRow}>
                 <View style={styles.timelineTimeCol}>
-                  <ThemedText style={styles.scheduleTime}>{item.time.split(' - ')[0]}</ThemedText>
-                  {index !== schedule.length - 1 && <View style={styles.timelineLine} />}
+                  <ThemedText style={styles.scheduleTime}>{item.startTime}</ThemedText>
+                  {index !== selectedDayShows.length - 1 && <View style={styles.timelineLine} />}
                 </View>
                 <View style={styles.timelineCard}>
-                  <ThemedText style={styles.scheduleShow}>
-                    {item[selectedDay as keyof ScheduleItem] || 'No show'}
-                  </ThemedText>
+                  <ThemedText style={styles.scheduleShow}>{item.title}</ThemedText>
+                  <ThemedText style={styles.scheduleHost}>{item.host}</ThemedText>
                 </View>
               </View>
             ))}
@@ -524,6 +558,10 @@ const styles = StyleSheet.create({
     color: appColors.light.textMuted,
     marginBottom: 2,
   },
+  previewLabelLive: {
+    color: swahilipotFmColors.highlight[600],
+    fontWeight: typography.weight.semibold,
+  },
   previewShow: {
     fontSize: typography.size.sm,
     fontWeight: typography.weight.semibold,
@@ -613,5 +651,10 @@ const styles = StyleSheet.create({
   scheduleShow: {
     fontSize: typography.size.sm,
     color: appColors.light.text,
+  },
+  scheduleHost: {
+    fontSize: typography.size.xs,
+    color: appColors.light.textMuted,
+    marginTop: 1,
   },
 });
