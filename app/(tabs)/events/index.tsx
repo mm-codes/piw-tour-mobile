@@ -10,7 +10,15 @@ import { fetchEvents } from '@/components/events/data';
 import type { EventItem, EventStatus } from '@/components/events/types';
 import { useColorScheme } from '@/components/useColorScheme';
 import AnimatedPressable from '@/components/ui/AnimatedPressable';
-import { accentTint, appColors, radius, sphfColors, spacing, typography } from '@/theme';
+import {
+  accentTint,
+  appColors,
+  glowShadow,
+  radius,
+  sphfColors,
+  spacing,
+  typography,
+} from '@/theme';
 
 import { V_PADDING, H_PADDING, GAP } from '..';
 
@@ -116,7 +124,7 @@ export default function EventsScreen() {
             {error}
           </ThemedText>
           <AnimatedPressable
-            style={[styles.retryButton, { backgroundColor: tint }]}
+            style={[styles.retryButton, { backgroundColor: tint }, glowShadow(tint, 0.35)]}
             accessibilityRole="button"
             accessibilityLabel="Retry loading events"
             onPress={retry}>
@@ -175,7 +183,7 @@ function FilterTab({
       style={[
         styles.filterTab,
         { borderColor: colors.borderStrong, backgroundColor: colors.surface },
-        active ? { backgroundColor: tint, borderColor: tint } : null,
+        active ? [{ backgroundColor: tint, borderColor: tint }, glowShadow(tint, 0.3)] : null,
       ]}>
       <ThemedText
         style={[
