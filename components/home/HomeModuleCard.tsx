@@ -7,7 +7,15 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Text as ThemedText } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import AnimatedPressable from '@/components/ui/AnimatedPressable';
-import { accentTint, appColors, radius, spacing, swahilipotFmColors, typography } from '@/theme';
+import {
+  accentTint,
+  appColors,
+  glowShadow,
+  radius,
+  spacing,
+  swahilipotFmColors,
+  typography,
+} from '@/theme';
 
 export type HomeModuleStatus = {
   label: string;
@@ -49,10 +57,12 @@ export default function HomeModuleCard({
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${description}`}
         accessibilityHint={ctaLabel}
-        style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <View
-          style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}
-          accessible={false}>
+        style={[
+          styles.card,
+          { borderColor: colors.border, backgroundColor: colors.surface },
+          glowShadow(tint, 0.12),
+        ]}>
+        <View style={[styles.iconWrap, { backgroundColor: `${tint}1a` }]} accessible={false}>
           <FontAwesome name={icon} size={18} color={tint} accessible={false} />
         </View>
 
