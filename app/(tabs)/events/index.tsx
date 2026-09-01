@@ -1,19 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Text as ThemedText, View as ThemedView } from '@/components/Themed';
 import { EventCard } from '@/components/events/EventCard';
 import { fetchEvents } from '@/components/events/data';
 import type { EventItem, EventStatus } from '@/components/events/types';
+import { useColorScheme } from '@/components/useColorScheme';
+import AnimatedPressable from '@/components/ui/AnimatedPressable';
+import { accentTint, appColors, radius, sphfColors, spacing, typography } from '@/theme';
 
 import { V_PADDING, H_PADDING, GAP } from '..';
 
@@ -25,6 +22,11 @@ type ReloadRequest = {
 };
 
 export default function EventsScreen() {
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+  const tint = accentTint[scheme];
+  const onTint = scheme === 'light' ? sphfColors.text.inverseLight : sphfColors.text.inverseDark;
+
   const [events, setEvents] = useState<EventItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -84,9 +86,9 @@ export default function EventsScreen() {
 
   return (
     <ThemedView style={styles.page}>
-      <View style={styles.header}>
+      <Animated.View entering={FadeInDown.duration(400)} style={styles.header}>
         <ThemedText style={styles.title}>Events</ThemedText>
-        <ThemedText style={styles.subtitle}>
+        <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
           Schedules and happenings across the Swahilipot ecosystem.
         </ThemedText>
 
@@ -98,32 +100,33 @@ export default function EventsScreen() {
           />
           <FilterTab label="Past" active={filter === 'past'} onPress={() => setFilter('past')} />
         </View>
-      </View>
+      </Animated.View>
 
       {loading ? (
         <View style={styles.stateContainer}>
-          <ActivityIndicator size="large" color="#306eb7" />
-          <ThemedText style={styles.stateText}>Loading events…</ThemedText>
+          <ActivityIndicator size="large" color={tint} />
+          <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
+            Loading events…
+          </ThemedText>
         </View>
       ) : error ? (
         <View style={styles.stateContainer}>
-          <Ionicons name="alert-circle-outline" size={32} color="#ef4444" />
-          <ThemedText style={styles.stateText}>{error}</ThemedText>
-          <Pressable
-            style={({ pressed }) => [
-              styles.retryButton,
-              pressed ? styles.retryButtonPressed : null,
-            ]}
+          <Ionicons name="alert-circle-outline" size={32} color={sphfColors.status.error} />
+          <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
+            {error}
+          </ThemedText>
+          <AnimatedPressable
+            style={[styles.retryButton, { backgroundColor: tint }]}
             accessibilityRole="button"
             accessibilityLabel="Retry loading events"
             onPress={retry}>
-            <ThemedText style={styles.retryButtonText}>Try again</ThemedText>
-          </Pressable>
+            <ThemedText style={[styles.retryButtonText, { color: onTint }]}>Try again</ThemedText>
+          </AnimatedPressable>
         </View>
       ) : visibleEvents.length === 0 ? (
         <View style={styles.stateContainer}>
-          <Ionicons name="calendar-clear-outline" size={32} color="#94a3b8" />
-          <ThemedText style={styles.stateText}>
+          <Ionicons name="calendar-clear-outline" size={32} color={colors.textMuted} />
+          <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
             {filter === 'upcoming'
               ? 'No upcoming events right now. Check back soon.'
               : 'No past events to show yet.'}
@@ -134,8 +137,14 @@ export default function EventsScreen() {
           data={visibleEvents}
           keyExtractor={(event) => event.id}
           contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => <EventCard event={item} onPress={handleOpenEvent} />}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 60).duration(350)}>
+              <EventCard event={item} onPress={handleOpenEvent} />
+            </Animated.View>
+          )}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={tint} />
+          }
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -152,17 +161,31 @@ function FilterTab({
   active: boolean;
   onPress: () => void;
 }) {
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+  const tint = accentTint[scheme];
+  const onTint = scheme === 'light' ? sphfColors.text.inverseLight : sphfColors.text.inverseDark;
+
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       accessibilityLabel={`${label} events`}
-      style={[styles.filterTab, active ? styles.filterTabActive : null]}>
-      <ThemedText style={[styles.filterTabText, active ? styles.filterTabTextActive : null]}>
+      style={[
+        styles.filterTab,
+        { borderColor: colors.borderStrong, backgroundColor: colors.surface },
+        active ? { backgroundColor: tint, borderColor: tint } : null,
+      ]}>
+      <ThemedText
+        style={[
+          styles.filterTabText,
+          { color: colors.textSecondary },
+          active ? { color: onTint } : null,
+        ]}>
         {label}
       </ThemedText>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -173,39 +196,30 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: H_PADDING,
     paddingTop: V_PADDING,
-    paddingBottom: 4,
+    paddingBottom: spacing.xxs,
     rowGap: GAP,
   },
   title: {
-    fontSize: 24,
+    fontSize: typography.size.x2l,
     fontWeight: '700',
   },
   subtitle: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: typography.size.md,
+    lineHeight: typography.lineHeight.relaxed,
   },
   filterRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
   filterTab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
+    paddingHorizontal: spacing.md + 2,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-  },
-  filterTabActive: {
-    backgroundColor: '#306eb7',
-    borderColor: '#306eb7',
   },
   filterTabText: {
-    fontSize: 14,
+    fontSize: typography.size.sm,
     fontWeight: '600',
-    color: '#475569',
-  },
-  filterTabTextActive: {
-    color: '#fff',
   },
   listContent: {
     paddingHorizontal: H_PADDING,
@@ -218,26 +232,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: H_PADDING,
-    rowGap: 10,
+    rowGap: spacing.md - 2,
   },
   stateText: {
-    fontSize: 14,
+    fontSize: typography.size.sm,
     textAlign: 'center',
-    color: '#64748b',
   },
   retryButton: {
-    marginTop: 4,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: '#111827',
-  },
-  retryButtonPressed: {
-    opacity: 0.85,
+    marginTop: spacing.xxs,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.pill,
   },
   retryButtonText: {
-    color: '#fff',
-    fontSize: 14,
+    fontSize: typography.size.sm,
     fontWeight: '600',
   },
 });

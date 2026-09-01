@@ -151,6 +151,12 @@ export const accentTint = {
   dark: '#93c5fd',
 } as const;
 
+// Success status pill (e.g. "Upcoming" events), tuned per mode for contrast.
+export const successTint = {
+  background: { light: '#dcfce7', dark: '#123f31' },
+  text: { light: '#15803d', dark: '#4ade80' },
+} as const;
+
 export const appColors = {
   light: {
     text: sphfColors.text.primaryLight,
