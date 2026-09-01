@@ -3,7 +3,6 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { H_PADDING, V_PADDING, GAP } from '.';
 
@@ -17,11 +16,13 @@ import {
 import { useColorScheme } from '@/components/useColorScheme';
 import AnimatedPressable from '@/components/ui/AnimatedPressable';
 import Card from '@/components/ui/Card';
+import ScreenHero from '@/components/ui/ScreenHero';
 import Section from '@/components/ui/Section';
 import {
   accentTint,
   appColors,
   errorTint,
+  glowShadow,
   radius,
   sphfColors,
   spacing,
@@ -153,292 +154,296 @@ export default function SettingsScreen() {
 
   return (
     <ThemedView style={styles.page}>
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.header}>
-          <ThemedText style={styles.title} accessibilityRole="header">
-            Settings
-          </ThemedText>
-          <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Manage app behavior, storage, support, and product information.
-          </ThemedText>
-        </Animated.View>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScreenHero
+          title="Settings"
+          subtitle="Manage app behavior, storage, support, and product information."
+          height={150}
+          titleSize={28}
+        />
 
-        <Section title="Account" delay={40}>
-          <Card style={styles.textCard}>
-            <ThemedText style={[styles.cardBody, { color: colors.textSecondary }]}>
-              Account management is unavailable in this build because no authentication backend is
-              connected yet.
-            </ThemedText>
-            <View style={styles.readOnlyRow}>
-              <View style={styles.rowLeft}>
-                <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
-                  <Ionicons name="person-circle-outline" size={16} color={tint} />
-                </View>
-                <ThemedText style={styles.rowTitle}>Account status</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Not connected
+        <View style={styles.container}>
+          <Section title="Account" delay={40}>
+            <Card style={styles.textCard}>
+              <ThemedText style={[styles.cardBody, { color: colors.textSecondary }]}>
+                Account management is unavailable in this build because no authentication backend is
+                connected yet.
               </ThemedText>
-            </View>
-          </Card>
-        </Section>
-
-        <Section title="App Preferences" delay={80}>
-          <Card style={styles.textCard}>
-            <View style={styles.cardHeaderRow}>
-              <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="color-palette-outline" size={16} color={tint} />
-              </View>
-              <ThemedText style={styles.cardLabel}>Theme</ThemedText>
-            </View>
-            <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-              Choose how the app appears on your device.
-            </ThemedText>
-            <View style={styles.chipGroup}>
-              {THEME_OPTIONS.map((option) => {
-                const selected = themePreference === option.value;
-                return (
-                  <AnimatedPressable
-                    key={option.value}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${option.label} theme`}
-                    accessibilityState={{ selected, disabled: !ready }}
-                    style={[
-                      styles.chip,
-                      { borderColor: colors.borderStrong, backgroundColor: colors.surface },
-                      selected ? { backgroundColor: tint, borderColor: tint } : null,
-                    ]}
-                    onPress={() => {
-                      void setThemePreference(option.value);
-                    }}
-                    disabled={!ready}>
-                    <ThemedText
-                      style={[
-                        styles.chipLabel,
-                        { color: selected ? onTint : colors.textSecondary },
-                      ]}>
-                      {option.label}
-                    </ThemedText>
-                  </AnimatedPressable>
-                );
-              })}
-            </View>
-          </Card>
-        </Section>
-
-        <Section title="Storage" delay={120}>
-          <Card style={styles.textCard}>
-            <ThemedText style={[styles.cardBody, { color: colors.textSecondary }]}>
-              {CACHE_SCOPE_DESCRIPTION}
-            </ThemedText>
-
-            <AnimatedPressable
-              style={[
-                styles.destructiveButton,
-                { borderColor: colors.border },
-                clearingCache ? styles.buttonDisabled : null,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Clear app cache"
-              accessibilityState={{ busy: clearingCache, disabled: clearingCache }}
-              onPress={confirmClearCache}
-              disabled={clearingCache}>
-              {clearingCache ? (
-                <ActivityIndicator size="small" color={tint} />
-              ) : (
-                <>
-                  <Ionicons name="trash-outline" size={18} color={tint} />
-                  <ThemedText style={[styles.destructiveButtonText, { color: tint }]}>
-                    Clear cache
-                  </ThemedText>
-                </>
-              )}
-            </AnimatedPressable>
-
-            {cacheFeedback ? (
-              <View style={styles.feedbackRow}>
-                <Ionicons
-                  name={cacheFeedback.type === 'success' ? 'checkmark-circle' : 'alert-circle'}
-                  size={16}
-                  color={
-                    cacheFeedback.type === 'success' ? successTint.text[scheme] : errorTint[scheme]
-                  }
-                />
-                <ThemedText
-                  style={[
-                    styles.feedback,
-                    {
-                      color:
-                        cacheFeedback.type === 'success'
-                          ? successTint.text[scheme]
-                          : errorTint[scheme],
-                    },
-                  ]}>
-                  {cacheFeedback.message}
+              <View style={styles.readOnlyRow}>
+                <View style={styles.rowLeft}>
+                  <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
+                    <Ionicons name="person-circle-outline" size={16} color={tint} />
+                  </View>
+                  <ThemedText style={styles.rowTitle}>Account status</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Not connected
                 </ThemedText>
               </View>
-            ) : null}
-          </Card>
-        </Section>
+            </Card>
+          </Section>
 
-        <Section title="Support" delay={160}>
-          <Card padded={false}>
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Replay app onboarding"
-              style={styles.listRow}
-              onPress={() =>
-                router.push({
-                  pathname: '/onboarding',
-                  params: { source: 'settings' },
-                })
-              }>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="refresh-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Onboarding</ThemedText>
+          <Section title="App Preferences" delay={80}>
+            <Card style={styles.textCard}>
+              <View style={styles.cardHeaderRow}>
+                <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="color-palette-outline" size={16} color={tint} />
+                </View>
+                <ThemedText style={styles.cardLabel}>Theme</ThemedText>
               </View>
               <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Replay
+                Choose how the app appears on your device.
               </ThemedText>
-            </AnimatedPressable>
+              <View style={styles.chipGroup}>
+                {THEME_OPTIONS.map((option) => {
+                  const selected = themePreference === option.value;
+                  return (
+                    <AnimatedPressable
+                      key={option.value}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${option.label} theme`}
+                      accessibilityState={{ selected, disabled: !ready }}
+                      style={[
+                        styles.chip,
+                        { borderColor: colors.borderStrong, backgroundColor: colors.surface },
+                        selected
+                          ? [{ backgroundColor: tint, borderColor: tint }, glowShadow(tint, 0.3)]
+                          : null,
+                      ]}
+                      onPress={() => {
+                        void setThemePreference(option.value);
+                      }}
+                      disabled={!ready}>
+                      <ThemedText
+                        style={[
+                          styles.chipLabel,
+                          { color: selected ? onTint : colors.textSecondary },
+                        ]}>
+                        {option.label}
+                      </ThemedText>
+                    </AnimatedPressable>
+                  );
+                })}
+              </View>
+            </Card>
+          </Section>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Open help"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => router.push('/settings/help')}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="help-circle-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Help</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Open
+          <Section title="Storage" delay={120}>
+            <Card style={styles.textCard}>
+              <ThemedText style={[styles.cardBody, { color: colors.textSecondary }]}>
+                {CACHE_SCOPE_DESCRIPTION}
               </ThemedText>
-            </AnimatedPressable>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Contact support by email"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => {
-                void openExternal(SUPPORT_CONTACT.email);
-              }}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="mail-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Email support</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                info@swahilipothub.co.ke
-              </ThemedText>
-            </AnimatedPressable>
+              <AnimatedPressable
+                style={[
+                  styles.destructiveButton,
+                  { borderColor: colors.border },
+                  clearingCache ? styles.buttonDisabled : null,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel="Clear app cache"
+                accessibilityState={{ busy: clearingCache, disabled: clearingCache }}
+                onPress={confirmClearCache}
+                disabled={clearingCache}>
+                {clearingCache ? (
+                  <ActivityIndicator size="small" color={tint} />
+                ) : (
+                  <>
+                    <Ionicons name="trash-outline" size={18} color={tint} />
+                    <ThemedText style={[styles.destructiveButtonText, { color: tint }]}>
+                      Clear cache
+                    </ThemedText>
+                  </>
+                )}
+              </AnimatedPressable>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Call customer care"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => {
-                void openExternal(SUPPORT_CONTACT.phone);
-              }}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="call-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Customer care</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                +254 114 635 505
-              </ThemedText>
-            </AnimatedPressable>
+              {cacheFeedback ? (
+                <View style={styles.feedbackRow}>
+                  <Ionicons
+                    name={cacheFeedback.type === 'success' ? 'checkmark-circle' : 'alert-circle'}
+                    size={16}
+                    color={
+                      cacheFeedback.type === 'success'
+                        ? successTint.text[scheme]
+                        : errorTint[scheme]
+                    }
+                  />
+                  <ThemedText
+                    style={[
+                      styles.feedback,
+                      {
+                        color:
+                          cacheFeedback.type === 'success'
+                            ? successTint.text[scheme]
+                            : errorTint[scheme],
+                      },
+                    ]}>
+                    {cacheFeedback.message}
+                  </ThemedText>
+                </View>
+              ) : null}
+            </Card>
+          </Section>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Visit Swahilipot website"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => {
-                void openExternal(SUPPORT_CONTACT.website);
-              }}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="globe-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Website</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                swahilipothub.co.ke
-              </ThemedText>
-            </AnimatedPressable>
-          </Card>
-        </Section>
+          <Section title="Support" delay={160}>
+            <Card padded={false}>
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Replay app onboarding"
+                style={styles.listRow}
+                onPress={() =>
+                  router.push({
+                    pathname: '/onboarding',
+                    params: { source: 'settings' },
+                  })
+                }>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="refresh-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Onboarding</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Replay
+                </ThemedText>
+              </AnimatedPressable>
 
-        <Section title="About" delay={200}>
-          <Card padded={false}>
-            <View style={styles.listRow}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="information-circle-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>App version</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                v{appVersion}
-              </ThemedText>
-            </View>
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Open help"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => router.push('/settings/help')}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="help-circle-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Help</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Open
+                </ThemedText>
+              </AnimatedPressable>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Open privacy policy"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => router.push('/settings/privacy')}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="shield-checkmark-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Privacy policy</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Open
-              </ThemedText>
-            </AnimatedPressable>
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Contact support by email"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => {
+                  void openExternal(SUPPORT_CONTACT.email);
+                }}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="mail-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Email support</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  info@swahilipothub.co.ke
+                </ThemedText>
+              </AnimatedPressable>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Open terms of use"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => router.push('/settings/terms')}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="document-text-outline" size={18} color={tint} />
-              </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>Terms of use</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Open
-              </ThemedText>
-            </AnimatedPressable>
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Call customer care"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => {
+                  void openExternal(SUPPORT_CONTACT.phone);
+                }}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="call-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Customer care</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  +254 114 635 505
+                </ThemedText>
+              </AnimatedPressable>
 
-            <AnimatedPressable
-              accessibilityRole="button"
-              accessibilityLabel="Open about this app"
-              style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
-              onPress={() => router.push('/settings/about')}>
-              <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
-                <Ionicons name="apps-outline" size={18} color={tint} />
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Visit Swahilipot website"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => {
+                  void openExternal(SUPPORT_CONTACT.website);
+                }}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="globe-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Website</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  swahilipothub.co.ke
+                </ThemedText>
+              </AnimatedPressable>
+            </Card>
+          </Section>
+
+          <Section title="About" delay={200}>
+            <Card padded={false}>
+              <View style={styles.listRow}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="information-circle-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>App version</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  v{appVersion}
+                </ThemedText>
               </View>
-              <View style={styles.rowText}>
-                <ThemedText style={styles.rowTitle}>About this app</ThemedText>
-              </View>
-              <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
-                Open
-              </ThemedText>
-            </AnimatedPressable>
-          </Card>
-        </Section>
+
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Open privacy policy"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => router.push('/settings/privacy')}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="shield-checkmark-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Privacy policy</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Open
+                </ThemedText>
+              </AnimatedPressable>
+
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Open terms of use"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => router.push('/settings/terms')}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="document-text-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>Terms of use</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Open
+                </ThemedText>
+              </AnimatedPressable>
+
+              <AnimatedPressable
+                accessibilityRole="button"
+                accessibilityLabel="Open about this app"
+                style={[styles.listRow, styles.rowDivider, { borderTopColor: colors.border }]}
+                onPress={() => router.push('/settings/about')}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name="apps-outline" size={18} color={tint} />
+                </View>
+                <View style={styles.rowText}>
+                  <ThemedText style={styles.rowTitle}>About this app</ThemedText>
+                </View>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                  Open
+                </ThemedText>
+              </AnimatedPressable>
+            </Card>
+          </Section>
+        </View>
       </ScrollView>
     </ThemedView>
   );
@@ -448,21 +453,13 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
   },
+  scroll: {
+    paddingBottom: V_PADDING,
+  },
   container: {
     paddingHorizontal: H_PADDING,
-    paddingVertical: V_PADDING,
+    paddingTop: GAP * 2,
     rowGap: GAP * 2,
-  },
-  header: {
-    gap: spacing.sm,
-  },
-  title: {
-    fontSize: typography.size.x2l,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: typography.size.md,
-    lineHeight: typography.lineHeight.relaxed,
   },
   textCard: {
     gap: spacing.sm,
