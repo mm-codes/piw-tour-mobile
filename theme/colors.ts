@@ -71,7 +71,20 @@ export const sphfColors = {
     error: '#ef4444',
     info: '#0284c7',
   },
+  // Signature brand gold from the live site (badges, dividers, hero rings).
+  gold: '#FFD700',
 } as const;
+
+// Distinct hues used to color-code programs/categories, cycled by index so
+// each card reads at a glance instead of blending into a single tint.
+export const categoryPalette = [
+  '#2563eb', // blue
+  '#16a34a', // green
+  '#9333ea', // purple
+  '#ea580c', // orange
+  '#0d9488', // teal
+  '#4338ca', // indigo
+] as const;
 
 export const swahilipotFmColors = {
   primary: {
