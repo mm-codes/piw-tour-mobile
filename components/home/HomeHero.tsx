@@ -1,13 +1,21 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Text as ThemedText } from '@/components/Themed';
-import { homeColors, homeSpacing } from './theme';
+import { useColorScheme } from '@/components/useColorScheme';
+import { appColors, radius, sphfColors, spacing, typography } from '@/theme';
 
 export default function HomeHero() {
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+  const hintTint = scheme === 'dark' ? '#93c5fd' : sphfColors.primary[700];
+  const hintBg = scheme === 'dark' ? sphfColors.primary[900] : sphfColors.primary[50];
+
   return (
-    <View style={styles.hero}>
+    <Animated.View entering={FadeInDown.duration(450)} style={styles.hero}>
       <Image
         source={require('@/assets/images/sph-logo.png')}
         style={styles.logo}
@@ -18,18 +26,23 @@ export default function HomeHero() {
       <ThemedText style={styles.title} accessibilityRole="header">
         Welcome to Swahilipot Hub
       </ThemedText>
-      <ThemedText style={styles.subtitle}>
+      <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
         Swahilipot Hub Foundation is a community-based organization focused on empowering youth in
         East Africa through technology, arts, and entrepreneurship.
       </ThemedText>
-      <ThemedText style={styles.hint}>Pick a module below to get started.</ThemedText>
-    </View>
+      <View style={[styles.hint, { backgroundColor: hintBg }]}>
+        <Ionicons name="sparkles" size={14} color={hintTint} />
+        <ThemedText style={[styles.hintText, { color: hintTint }]}>
+          Pick a module below to get started
+        </ThemedText>
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
-    gap: homeSpacing.sm,
+    gap: spacing.sm,
   },
   logo: {
     width: 220,
@@ -37,18 +50,25 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   title: {
-    fontSize: 26,
+    fontSize: typography.size.x2l,
     fontWeight: '700',
-    color: homeColors.text,
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: homeColors.muted,
+    fontSize: typography.size.md,
+    lineHeight: typography.lineHeight.relaxed,
   },
   hint: {
-    fontSize: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    marginTop: spacing.xxs,
+  },
+  hintText: {
+    fontSize: typography.size.sm,
     fontWeight: '600',
-    color: homeColors.primary,
   },
 });

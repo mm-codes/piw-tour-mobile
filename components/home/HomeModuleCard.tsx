@@ -1,10 +1,13 @@
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Text as ThemedText } from '@/components/Themed';
-import { homeColors, homeSpacing } from './theme';
+import { useColorScheme } from '@/components/useColorScheme';
+import AnimatedPressable from '@/components/ui/AnimatedPressable';
+import { accentTint, appColors, radius, spacing, swahilipotFmColors, typography } from '@/theme';
 
 export type HomeModuleStatus = {
   label: string;
@@ -18,6 +21,8 @@ type HomeModuleCardProps = {
   ctaLabel: string;
   href: Href;
   status?: HomeModuleStatus;
+  accentColor?: string;
+  delay?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -28,128 +33,129 @@ export default function HomeModuleCard({
   ctaLabel,
   href,
   status,
+  accentColor,
+  delay = 0,
   style,
 }: HomeModuleCardProps) {
   const router = useRouter();
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+  const tint = accentColor ?? accentTint[scheme];
 
   return (
-    <Pressable
-      onPress={() => router.push(href)}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${description}`}
-      accessibilityHint={ctaLabel}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed, style]}>
-      <View style={styles.iconWrap} accessible={false}>
-        <FontAwesome name={icon} size={18} color={homeColors.primary} accessible={false} />
-      </View>
-
-      <View style={styles.body}>
-        <View style={styles.titleRow}>
-          <ThemedText style={styles.title}>{title}</ThemedText>
-          {status ? (
-            <View style={[styles.statusBadge, status.tone === 'live' && styles.statusBadgeLive]}>
-              {status.tone === 'live' ? <View style={styles.liveDot} /> : null}
-              <ThemedText
-                style={[styles.statusText, status.tone === 'live' && styles.statusTextLive]}>
-                {status.label}
-              </ThemedText>
-            </View>
-          ) : null}
+    <Animated.View entering={FadeInDown.delay(delay).duration(400)} style={style}>
+      <AnimatedPressable
+        onPress={() => router.push(href)}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}. ${description}`}
+        accessibilityHint={ctaLabel}
+        style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+        <View
+          style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}
+          accessible={false}>
+          <FontAwesome name={icon} size={18} color={tint} accessible={false} />
         </View>
 
-        <ThemedText style={styles.description}>{description}</ThemedText>
+        <View style={styles.body}>
+          <View style={styles.titleRow}>
+            <ThemedText style={styles.title}>{title}</ThemedText>
+            {status ? (
+              <View
+                style={[
+                  styles.statusBadge,
+                  { backgroundColor: colors.surfaceRaised },
+                  status.tone === 'live' && {
+                    backgroundColor: swahilipotFmColors.player.liveBadge,
+                  },
+                ]}>
+                {status.tone === 'live' ? <View style={styles.liveDot} /> : null}
+                <ThemedText
+                  style={[
+                    styles.statusText,
+                    { color: colors.textSecondary },
+                    status.tone === 'live' && { color: swahilipotFmColors.player.liveText },
+                  ]}>
+                  {status.label}
+                </ThemedText>
+              </View>
+            ) : null}
+          </View>
 
-        <View style={styles.ctaRow}>
-          <ThemedText style={styles.ctaLabel}>{ctaLabel}</ThemedText>
-          <FontAwesome
-            name="chevron-right"
-            size={12}
-            color={homeColors.primary}
-            accessible={false}
-          />
+          <ThemedText style={[styles.description, { color: colors.textSecondary }]}>
+            {description}
+          </ThemedText>
+
+          <View style={styles.ctaRow}>
+            <ThemedText style={[styles.ctaLabel, { color: tint }]}>{ctaLabel}</ThemedText>
+            <FontAwesome name="chevron-right" size={12} color={tint} accessible={false} />
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </AnimatedPressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: homeSpacing.md,
-    padding: homeSpacing.lg,
+    gap: spacing.md,
+    padding: spacing.lg,
     minHeight: 48,
-    borderRadius: 14,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: homeColors.border,
-    backgroundColor: homeColors.card,
-  },
-  cardPressed: {
-    opacity: 0.85,
   },
   iconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 10,
-    backgroundColor: homeColors.surface,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   body: {
     flex: 1,
-    gap: homeSpacing.xs,
+    gap: spacing.xs,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: homeSpacing.sm,
+    gap: spacing.sm,
   },
   title: {
-    fontSize: 16,
+    fontSize: typography.size.md,
     fontWeight: '700',
     flexShrink: 1,
   },
   description: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: homeColors.muted,
+    fontSize: typography.size.sm,
+    lineHeight: typography.lineHeight.base,
   },
   ctaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: homeSpacing.xs,
+    marginTop: spacing.xs,
   },
   ctaLabel: {
-    fontSize: 13,
+    fontSize: typography.size.sm,
     fontWeight: '700',
-    color: homeColors.primary,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: homeColors.surface,
-  },
-  statusBadgeLive: {
-    backgroundColor: homeColors.liveBg,
+    borderRadius: radius.pill,
   },
   statusText: {
-    fontSize: 11,
+    fontSize: typography.size.xs,
     fontWeight: '600',
-    color: homeColors.muted,
-  },
-  statusTextLive: {
-    color: homeColors.liveText,
   },
   liveDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: homeColors.live,
+    backgroundColor: swahilipotFmColors.player.liveDot,
   },
 });

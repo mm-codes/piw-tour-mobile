@@ -1,8 +1,9 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Text as ThemedText } from '@/components/Themed';
-import { homeColors, homeSpacing } from './theme';
+import Card from '@/components/ui/Card';
+import { sphfColors, typography } from '@/theme';
 
 type Props = {
   children: React.ReactNode;
@@ -29,9 +30,9 @@ export default class HomeErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <View style={styles.fallback}>
+        <Card>
           <ThemedText style={styles.fallbackText}>{this.props.fallbackLabel}</ThemedText>
-        </View>
+        </Card>
       );
     }
     return this.props.children;
@@ -39,15 +40,8 @@ export default class HomeErrorBoundary extends React.Component<Props, State> {
 }
 
 const styles = StyleSheet.create({
-  fallback: {
-    padding: homeSpacing.lg,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: homeColors.border,
-    backgroundColor: homeColors.surface,
-  },
   fallbackText: {
-    fontSize: 13,
-    color: homeColors.error,
+    fontSize: typography.size.sm,
+    color: sphfColors.status.error,
   },
 });

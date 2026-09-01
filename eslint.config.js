@@ -21,4 +21,12 @@ module.exports = defineConfig([
       'react/display-name': 'off',
     },
   },
+  {
+    // react-hooks/immutability doesn't yet recognize Reanimated's
+    // SharedValue.value mutation, which is the library's intended API.
+    files: ['components/ui/AnimatedPressable.tsx'],
+    rules: {
+      'react-hooks/immutability': 'off',
+    },
+  },
 ]);

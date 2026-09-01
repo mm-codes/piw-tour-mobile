@@ -144,6 +144,13 @@ export const swahilipotFmColors = {
   },
 } as const;
 
+// Brand accent used for interactive/tinted UI (buttons, active chips, links),
+// tuned per mode for contrast rather than reusing the raw primary scale.
+export const accentTint = {
+  light: sphfColors.primary[700],
+  dark: '#93c5fd',
+} as const;
+
 export const appColors = {
   light: {
     text: sphfColors.text.primaryLight,

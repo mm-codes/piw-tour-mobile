@@ -1,43 +1,64 @@
 import React, { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Text as ThemedText } from '@/components/Themed';
-import { homeColors, homeSpacing } from './theme';
+import { useColorScheme } from '@/components/useColorScheme';
+import { accentTint, appColors, radius, spacing, typography } from '@/theme';
 
 type HomeSectionProps = {
   title: string;
   subtitle?: string;
+  delay?: number;
   children: ReactNode;
 };
 
-export default function HomeSection({ title, subtitle, children }: HomeSectionProps) {
+export default function HomeSection({ title, subtitle, delay = 0, children }: HomeSectionProps) {
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+
   return (
-    <View style={styles.section}>
-      <ThemedText style={styles.title} accessibilityRole="header">
-        {title}
-      </ThemedText>
-      {subtitle ? <ThemedText style={styles.subtitle}>{subtitle}</ThemedText> : null}
+    <Animated.View entering={FadeInDown.delay(delay).duration(400)} style={styles.section}>
+      <View style={styles.titleRow}>
+        <View style={[styles.accentBar, { backgroundColor: accentTint[scheme] }]} />
+        <ThemedText style={styles.title} accessibilityRole="header">
+          {title}
+        </ThemedText>
+      </View>
+      {subtitle ? (
+        <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {subtitle}
+        </ThemedText>
+      ) : null}
       <View style={styles.content}>{children}</View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   section: {
-    gap: homeSpacing.sm,
+    gap: spacing.sm,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  accentBar: {
+    width: 4,
+    height: 16,
+    borderRadius: radius.sm,
   },
   title: {
-    fontSize: 18,
+    fontSize: typography.size.lg,
     fontWeight: '700',
-    color: homeColors.text,
   },
   subtitle: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: homeColors.muted,
+    fontSize: typography.size.sm,
+    lineHeight: typography.lineHeight.base,
   },
   content: {
-    gap: homeSpacing.md,
-    marginTop: homeSpacing.xs,
+    gap: spacing.md,
+    marginTop: spacing.xs,
   },
 });
