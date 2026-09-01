@@ -2,12 +2,19 @@ import React, { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { V_PADDING, H_PADDING, GAP } from '.';
-import { Text as ThemedText, View as ThemedView, useThemeColor } from '@/components/Themed';
+import { Text as ThemedText, View as ThemedView } from '@/components/Themed';
 import { openExternalLink, type LinkKind } from '@/components/events/links';
-import { radius, sphfColors, spacing, typography } from '@/theme';
+import { useColorScheme } from '@/components/useColorScheme';
+import AnimatedPressable from '@/components/ui/AnimatedPressable';
+import Card from '@/components/ui/Card';
+import Section from '@/components/ui/Section';
+import { accentTint, appColors, radius, sphfColors, spacing, typography } from '@/theme';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const CONTACT = {
   website: 'https://www.swahilipothub.co.ke',
@@ -20,41 +27,48 @@ const CONTACT = {
 
 const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address)}`;
 
-const PROGRAMS: { name: string; description: string; url: string }[] = [
+const PROGRAMS: { name: string; description: string; url: string; icon: IconName }[] = [
   {
     name: 'Case Management',
     description: 'Personalized youth support & guidance.',
     url: 'https://www.swahilipothub.co.ke/programs/case-management',
+    icon: 'people-outline',
   },
   {
     name: 'Youth Hub Network',
     description: 'Connecting youth across the region.',
     url: 'https://www.swahilipothub.co.ke/programs/youth-hub-network',
+    icon: 'git-network-outline',
   },
   {
     name: 'Digital Literacy',
     description: 'Building digital skills for the future.',
     url: 'https://www.swahilipothub.co.ke/programs/digital-literacy',
+    icon: 'laptop-outline',
   },
   {
     name: 'Heritage',
     description: 'Bridging culture and digital practices.',
     url: 'https://www.swahilipothub.co.ke/programs/heritage',
+    icon: 'library-outline',
   },
   {
     name: 'Vijana2Thrive',
     description: 'Vijana2Thrive program.',
     url: 'https://www.swahilipothub.co.ke/programs/v2t',
+    icon: 'trending-up-outline',
   },
   {
     name: 'Creatives',
     description: 'Music, film, dance & visual arts.',
     url: 'https://www.swahilipothub.co.ke/department/creatives',
+    icon: 'color-palette-outline',
   },
   {
     name: 'Scale Up',
     description: 'Accelerating youth entrepreneurship.',
     url: 'https://www.swahilipothub.co.ke/programs/scale-up',
+    icon: 'rocket-outline',
   },
 ];
 
@@ -64,17 +78,6 @@ const IMPACT_STATS: { value: string; label: string }[] = [
   { value: '7,263', label: 'Transformed' },
 ];
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <ThemedText style={styles.sectionTitle} accessibilityRole="header">
-        {title}
-      </ThemedText>
-      {children}
-    </View>
-  );
-}
-
 const CONTACT_ROWS: {
   key: string;
   title: string;
@@ -82,6 +85,7 @@ const CONTACT_ROWS: {
   label: string;
   kind: LinkKind;
   target: string;
+  icon: IconName;
 }[] = [
   {
     key: 'directions',
@@ -90,6 +94,7 @@ const CONTACT_ROWS: {
     label: `Get directions to ${CONTACT.address}`,
     kind: 'url',
     target: DIRECTIONS_URL,
+    icon: 'navigate-outline',
   },
   {
     key: 'email',
@@ -98,6 +103,7 @@ const CONTACT_ROWS: {
     label: `Email Swahilipot Hub at ${CONTACT.email}`,
     kind: 'email',
     target: CONTACT.email,
+    icon: 'mail-outline',
   },
   {
     key: 'phone',
@@ -106,6 +112,7 @@ const CONTACT_ROWS: {
     label: `Call Swahilipot Hub at ${CONTACT.phoneDisplay}`,
     kind: 'tel',
     target: CONTACT.phone,
+    icon: 'call-outline',
   },
   {
     key: 'website',
@@ -114,19 +121,15 @@ const CONTACT_ROWS: {
     label: 'Visit the Swahilipot Hub Foundation website',
     kind: 'url',
     target: CONTACT.website,
+    icon: 'globe-outline',
   },
 ];
 
 export default function FoundationScreen() {
-  const cardBorderColor = useThemeColor({ light: '#e5e7eb', dark: '#334155' }, 'text');
-  const cardBackgroundColor = useThemeColor({ light: '#ffffff', dark: '#0f172a' }, 'background');
-  const mutedTextColor = useThemeColor({ light: '#475569', dark: '#cbd5e1' }, 'text');
-  const tintColor = useThemeColor({ light: '#306eb7', dark: '#93c5fd' }, 'tint');
-  const onTintColor = useThemeColor(
-    { light: sphfColors.text.inverseLight, dark: sphfColors.text.inverseDark },
-    'text'
-  );
-  const cardStyle = { borderColor: cardBorderColor, backgroundColor: cardBackgroundColor };
+  const scheme = useColorScheme();
+  const colors = appColors[scheme];
+  const tint = accentTint[scheme];
+  const onTint = scheme === 'light' ? sphfColors.text.inverseLight : sphfColors.text.inverseDark;
 
   const [linkBusyKey, setLinkBusyKey] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -144,7 +147,7 @@ export default function FoundationScreen() {
   return (
     <ThemedView style={styles.page}>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.section}>
+        <Animated.View entering={FadeInDown.duration(400)} style={styles.section}>
           <Image
             source={require('@/assets/images/sph-logo.png')}
             style={styles.logo}
@@ -155,13 +158,13 @@ export default function FoundationScreen() {
           <ThemedText style={styles.title} accessibilityRole="header">
             Swahilipot Hub Foundation
           </ThemedText>
-          <ThemedText style={[styles.paragraph, { color: mutedTextColor }]}>
+          <ThemedText style={[styles.paragraph, { color: colors.textSecondary }]}>
             Swahilipot Hub Foundation nurtures youth talent through technology, arts, and
             entrepreneurship in the heart of East Africa.
           </ThemedText>
-        </View>
+        </Animated.View>
 
-        <Section title="About">
+        <Section title="About" delay={40}>
           <ThemedText style={styles.paragraph}>
             Swahilipot Hub Foundation is a community-based organization focused on empowering youth
             in East Africa through technology, arts, and entrepreneurship. We provide a
@@ -170,120 +173,129 @@ export default function FoundationScreen() {
           </ThemedText>
         </Section>
 
-        <Section title="Mission & Vision">
-          <View style={[styles.card, cardStyle]}>
-            <ThemedText style={styles.cardLabel}>Mission</ThemedText>
+        <Section title="Mission & Vision" delay={80}>
+          <Card style={styles.textCard}>
+            <View style={styles.cardHeaderRow}>
+              <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
+                <Ionicons name="flag-outline" size={16} color={tint} />
+              </View>
+              <ThemedText style={styles.cardLabel}>Mission</ThemedText>
+            </View>
             <ThemedText style={styles.paragraph}>
               To empower and transform youth by providing access to safe spaces, building their
               capacity, promoting collaboration and linking them to opportunities for their holistic
               growth and development.
             </ThemedText>
-          </View>
-          <View style={[styles.card, cardStyle]}>
-            <ThemedText style={styles.cardLabel}>Vision</ThemedText>
+          </Card>
+          <Card style={styles.textCard}>
+            <View style={styles.cardHeaderRow}>
+              <View style={[styles.iconWrapSmall, { backgroundColor: colors.surfaceRaised }]}>
+                <Ionicons name="eye-outline" size={16} color={tint} />
+              </View>
+              <ThemedText style={styles.cardLabel}>Vision</ThemedText>
+            </View>
             <ThemedText style={styles.paragraph}>
               Transformed youth, thriving communities.
             </ThemedText>
-          </View>
+          </Card>
         </Section>
 
-        <Section title="Focus areas & programs">
-          <View style={[styles.card, styles.listCard, cardStyle]}>
+        <Section title="Focus areas & programs" delay={120}>
+          <Card padded={false}>
             {PROGRAMS.map((program, index) => (
-              <Pressable
+              <AnimatedPressable
                 key={program.name}
                 accessibilityRole="button"
                 accessibilityLabel={`${program.name}. ${program.description} Opens the program page in your browser.`}
                 disabled={linkBusyKey !== null}
-                style={({ pressed }) => [
-                  styles.programRow,
-                  index > 0 ? [styles.rowDivider, { borderTopColor: cardBorderColor }] : null,
-                  pressed ? styles.rowPressed : null,
+                style={[
+                  styles.listRow,
+                  index > 0 ? [styles.rowDivider, { borderTopColor: colors.border }] : null,
                 ]}
                 onPress={() => handleOpenLink(program.name, program.url, 'url')}>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name={program.icon} size={18} color={tint} />
+                </View>
                 <View style={styles.programText}>
                   <ThemedText style={styles.rowTitle}>{program.name}</ThemedText>
-                  <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
+                  <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
                     {program.description}
                   </ThemedText>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={mutedTextColor} />
-              </Pressable>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </AnimatedPressable>
             ))}
-          </View>
+          </Card>
           {linkError ? <ThemedText style={styles.errorText}>{linkError}</ThemedText> : null}
         </Section>
 
-        <Section title="Impact">
+        <Section title="Impact" delay={160}>
           <View style={styles.statGrid}>
             {IMPACT_STATS.map((stat) => (
-              <View key={stat.label} style={[styles.statTile, cardStyle]}>
-                <ThemedText style={[styles.title, { color: tintColor }]}>{stat.value}</ThemedText>
-                <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
+              <Card key={stat.label} style={styles.statTile}>
+                <ThemedText style={[styles.title, { color: tint }]}>{stat.value}</ThemedText>
+                <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
                   {stat.label}
                 </ThemedText>
-              </View>
+              </Card>
             ))}
           </View>
         </Section>
 
-        <Section title="Visit & contact">
-          <View style={[styles.card, styles.listCard, cardStyle]}>
+        <Section title="Visit & contact" delay={200}>
+          <Card padded={false}>
             {CONTACT_ROWS.map((row, index) => (
-              <Pressable
+              <AnimatedPressable
                 key={row.key}
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
                 disabled={linkBusyKey !== null}
-                style={({ pressed }) => [
-                  styles.contactRow,
-                  index > 0 ? [styles.rowDivider, { borderTopColor: cardBorderColor }] : null,
-                  pressed ? styles.rowPressed : null,
+                style={[
+                  styles.listRow,
+                  index > 0 ? [styles.rowDivider, { borderTopColor: colors.border }] : null,
                 ]}
                 onPress={() => handleOpenLink(row.key, row.target, row.kind)}>
-                <ThemedText style={styles.rowTitle}>{row.title}</ThemedText>
-                <ThemedText style={[styles.rowValue, { color: mutedTextColor }]}>
-                  {row.value}
-                </ThemedText>
-              </Pressable>
+                <View style={[styles.iconWrap, { backgroundColor: colors.surfaceRaised }]}>
+                  <Ionicons name={row.icon} size={18} color={tint} />
+                </View>
+                <View style={styles.programText}>
+                  <ThemedText style={styles.rowTitle}>{row.title}</ThemedText>
+                  <ThemedText style={[styles.rowValue, { color: colors.textSecondary }]}>
+                    {row.value}
+                  </ThemedText>
+                </View>
+              </AnimatedPressable>
             ))}
-          </View>
+          </Card>
 
           {linkError ? <ThemedText style={styles.errorText}>{linkError}</ThemedText> : null}
         </Section>
 
-        <Section title="Ways to engage">
+        <Section title="Ways to engage" delay={240}>
           <View style={styles.section}>
-            <Pressable
+            <AnimatedPressable
               accessibilityRole="button"
               accessibilityLabel="View upcoming and past Swahilipot events"
-              style={({ pressed }) => [
-                styles.ctaButton,
-                { backgroundColor: tintColor },
-                pressed ? styles.rowPressed : null,
-              ]}
+              style={[styles.ctaButton, { backgroundColor: tint }]}
               onPress={() => router.push('/events')}>
-              <Ionicons name="calendar-outline" size={18} color={onTintColor} />
-              <ThemedText style={[styles.buttonLabel, { color: onTintColor }]}>
-                View events
-              </ThemedText>
-            </Pressable>
+              <Ionicons name="calendar-outline" size={18} color={onTint} />
+              <ThemedText style={[styles.buttonLabel, { color: onTint }]}>View events</ThemedText>
+            </AnimatedPressable>
 
-            <Pressable
+            <AnimatedPressable
               accessibilityRole="button"
               accessibilityLabel="Listen to Swahilipot FM live"
-              style={({ pressed }) => [
+              style={[
                 styles.ctaButton,
                 styles.ctaButtonOutlined,
-                cardStyle,
-                pressed ? styles.rowPressed : null,
+                { borderColor: colors.border, backgroundColor: colors.surface },
               ]}
               onPress={() => router.push('/fm')}>
-              <Ionicons name="radio-outline" size={18} color={tintColor} />
-              <ThemedText style={[styles.buttonLabel, { color: tintColor }]}>
+              <Ionicons name="radio-outline" size={18} color={tint} />
+              <ThemedText style={[styles.buttonLabel, { color: tint }]}>
                 Listen to Swahilipot FM
               </ThemedText>
-            </Pressable>
+            </AnimatedPressable>
           </View>
         </Section>
       </ScrollView>
@@ -312,23 +324,17 @@ const styles = StyleSheet.create({
   section: {
     rowGap: spacing.sm,
   },
-  sectionTitle: {
-    fontSize: typography.size.lg,
-    fontWeight: '700',
-  },
   paragraph: {
     fontSize: typography.size.md,
     lineHeight: typography.lineHeight.relaxed,
   },
-  card: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    rowGap: spacing.xs,
+  textCard: {
+    gap: spacing.sm,
   },
-  listCard: {
-    padding: 0,
-    rowGap: 0,
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   cardLabel: {
     fontSize: typography.size.sm,
@@ -336,7 +342,21 @@ const styles = StyleSheet.create({
     letterSpacing: typography.letterSpacing.overline,
     textTransform: 'uppercase',
   },
-  programRow: {
+  iconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapSmall: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -350,9 +370,6 @@ const styles = StyleSheet.create({
   rowDivider: {
     borderTopWidth: 1,
   },
-  rowPressed: {
-    opacity: 0.85,
-  },
   statGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -361,16 +378,7 @@ const styles = StyleSheet.create({
   statTile: {
     flexBasis: '47%',
     flexGrow: 1,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
     rowGap: spacing.xxs,
-  },
-  contactRow: {
-    minHeight: 48,
-    justifyContent: 'center',
-    padding: spacing.md,
-    rowGap: 2,
   },
   rowTitle: {
     fontSize: typography.size.md,
@@ -382,7 +390,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: typography.size.sm,
-    color: '#ef4444',
+    color: sphfColors.status.error,
   },
   ctaButton: {
     minHeight: 52,

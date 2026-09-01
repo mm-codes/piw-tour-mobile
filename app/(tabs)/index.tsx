@@ -11,10 +11,10 @@ import {
 import { Text as ThemedText, View as ThemedView } from '@/components/Themed';
 import { FM_STREAM, useAudioPlayer } from '@/components/AudioPlayer';
 import HomeHero from '@/components/home/HomeHero';
-import HomeSection from '@/components/home/HomeSection';
 import HomeModuleCard, { type HomeModuleStatus } from '@/components/home/HomeModuleCard';
 import HomeErrorBoundary from '@/components/home/HomeErrorBoundary';
 import Card from '@/components/ui/Card';
+import Section from '@/components/ui/Section';
 import { useColorScheme } from '@/components/useColorScheme';
 import { appColors, sphfColors, spacing, swahilipotFmColors, typography } from '@/theme';
 
@@ -59,7 +59,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <HomeHero />
 
-        <HomeSection
+        <Section
           title="Explore the app"
           subtitle="Jump into any module below. You can always come back here from the Home tab."
           delay={80}>
@@ -90,9 +90,9 @@ export default function HomeScreen() {
               style={isMultiColumn && styles.cardMultiColumn}
             />
           </View>
-        </HomeSection>
+        </Section>
 
-        <HomeSection title="More" delay={240}>
+        <Section title="More" delay={240}>
           <HomeModuleCard
             icon="cog"
             title="Settings"
@@ -100,9 +100,9 @@ export default function HomeScreen() {
             ctaLabel="Open settings"
             href="/settings"
           />
-        </HomeSection>
+        </Section>
 
-        <HomeSection title="Key information" delay={280}>
+        <Section title="Key information" delay={280}>
           <Card style={styles.infoCard}>
             <View style={styles.infoRow}>
               <ThemedText style={styles.infoLabel}>Website</ThemedText>
@@ -123,7 +123,7 @@ export default function HomeScreen() {
               </ThemedText>
             </View>
           </Card>
-        </HomeSection>
+        </Section>
       </ScrollView>
     </ThemedView>
   );

@@ -6,14 +6,14 @@ import { Text as ThemedText } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import { accentTint, appColors, radius, spacing, typography } from '@/theme';
 
-type HomeSectionProps = {
+type SectionProps = {
   title: string;
   subtitle?: string;
   delay?: number;
   children: ReactNode;
 };
 
-export default function HomeSection({ title, subtitle, delay = 0, children }: HomeSectionProps) {
+export default function Section({ title, subtitle, delay = 0, children }: SectionProps) {
   const scheme = useColorScheme();
   const colors = appColors[scheme];
 
