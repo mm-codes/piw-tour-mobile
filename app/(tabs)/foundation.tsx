@@ -12,7 +12,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import AnimatedPressable from '@/components/ui/AnimatedPressable';
 import Card from '@/components/ui/Card';
 import Section from '@/components/ui/Section';
-import { accentTint, appColors, radius, sphfColors, spacing, typography } from '@/theme';
+import { accentTint, appColors, errorTint, radius, sphfColors, spacing, typography } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -226,7 +226,11 @@ export default function FoundationScreen() {
               </AnimatedPressable>
             ))}
           </Card>
-          {linkError ? <ThemedText style={styles.errorText}>{linkError}</ThemedText> : null}
+          {linkError ? (
+            <ThemedText style={[styles.errorText, { color: errorTint[scheme] }]}>
+              {linkError}
+            </ThemedText>
+          ) : null}
         </Section>
 
         <Section title="Impact" delay={160}>
@@ -268,7 +272,11 @@ export default function FoundationScreen() {
             ))}
           </Card>
 
-          {linkError ? <ThemedText style={styles.errorText}>{linkError}</ThemedText> : null}
+          {linkError ? (
+            <ThemedText style={[styles.errorText, { color: errorTint[scheme] }]}>
+              {linkError}
+            </ThemedText>
+          ) : null}
         </Section>
 
         <Section title="Ways to engage" delay={240}>
@@ -390,7 +398,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: typography.size.sm,
-    color: sphfColors.status.error,
   },
   ctaButton: {
     minHeight: 52,

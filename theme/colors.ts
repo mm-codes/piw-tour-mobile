@@ -157,6 +157,13 @@ export const successTint = {
   text: { light: '#15803d', dark: '#4ade80' },
 } as const;
 
+// Error text on card/page surfaces, tuned per mode for contrast (raw
+// sphfColors.status.error fails AA on light surfaces).
+export const errorTint = {
+  light: '#dc2626',
+  dark: '#ef4444',
+} as const;
+
 export const appColors = {
   light: {
     text: sphfColors.text.primaryLight,
